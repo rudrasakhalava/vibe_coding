@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Merger Pro - Advanced PDF Combining Tool</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: white;
+        }
+        
+        .logo {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(45deg, #fff, #f0f0f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+        
+        .main-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            padding: 3rem;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 16px;
+            padding: 3rem 2rem;
+            text-align: center;
+            background: linear-gradient(135deg, #f8f9ff 0%, #f0f2ff 100%);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .upload-area::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.1), transparent);
+            transition: left 0.6s;
+        }
+        
+        .upload-area:hover {
+            border-color: #5a67d8;
+            background: linear-gradient(135deg, #f0f2ff 0%, #e8ebff 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+        }
+        
+        .upload-area:hover::before {
+            left: 100%;
+        }
+        
+        .upload-area.dragover {
+            border-color: #4c51bf;
+            background: linear-gradient(135deg, #e8ebff 0%, #ddd6fe 100%);
+            transform: scale(1.02);
+        }
+        
+        .upload-icon {
+            font-size: 4rem;
+            color: #667eea;
+            margin-bottom: 1rem;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        
+        .upload-text {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 0.5rem;
+        }
+        
+        .upload-subtext {
+            color: #718096;
+            font-size: 1rem;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .files-list {
+            margin: 2rem 0;
+            display: none;
+        }
+        
+        .files-header {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .file-item {
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .file-item:hover {
+            background: #edf2f7;
+            border-color: #cbd5e0;
+            transform: translateX(5px);
+        }
+        
+        .file-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+        }
+        
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex: 1;
+        }
+        
+        .file-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+        
+        .file-details {
+            flex: 1;
+        }
+        
+        .file-name {
+            font-weight: 500;
+            color: #2d3748;
+            margin-bottom: 0.25rem;
+        }
+        
+        .file-meta {
+            color: #718096;
+            font-size: 0.9rem;
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .file-actions {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+        
+        .expand-btn {
+            background: none;
+            border: none;
+            color: #667eea;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+        
+        .expand-btn:hover {
+            background: #e8ebff;
+        }
+        
+        .file-content {
+            padding: 0 1.5rem 1.5rem;
+            display: none;
+            border-top: 1px solid #e2e8f0;
+            background: #fafbfc;
+        }
+        
+        .file-content.expanded {
+            display: block;
+            animation: slideDown 0.3s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .pages-section {
+            margin-top: 1rem;
+        }
+        
+        .pages-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .pages-title {
+            font-weight: 600;
+            color: #2d3748;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .page-count {
+            background: #667eea;
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+        
+        .page-selection-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .pages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 0.75rem;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 0.5rem;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .page-item {
+            position: relative;
+            aspect-ratio: 3/4;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #4a5568;
+        }
+        
+        .page-item:hover {
+            border-color: #667eea;
+            transform: scale(1.05);
+        }
+        
+        .page-item.selected {
+            border-color: #667eea;
+            background: #f0f2ff;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        .page-number {
+            font-weight: 600;
+            color: #667eea;
+        }
+        
+        .page-preview {
+            width: 100%;
+            height: 80%;
+            background: #f8f9fa;
+            border-radius: 4px;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #adb5bd;
+        }
+        
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+        
+        .btn-small {
+            padding: 0.3rem 0.8rem;
+            font-size: 0.8rem;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5a67d8;
+            transform: scale(1.05);
+        }
+        
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+        
+        .btn-secondary:hover {
+            background: #cbd5e0;
+            transform: scale(1.05);
+        }
+        
+        .btn-remove {
+            background: #fed7d7;
+            color: #c53030;
+        }
+        
+        .btn-remove:hover {
+            background: #feb2b2;
+            transform: scale(1.05);
+        }
+        
+        .btn-move {
+            background: #bee3f8;
+            color: #2b6cb0;
+        }
+        
+        .btn-move:hover {
+            background: #90cdf4;
+            transform: scale(1.05);
+        }
+        
+        .merge-section {
+            margin-top: 2rem;
+            display: none;
+        }
+        
+        .merge-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .merge-btn {
+            flex: 1;
+            padding: 1.2rem 2rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .merge-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.6s;
+        }
+        
+        .merge-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+        }
+        
+        .merge-btn:hover::before {
+            left: 100%;
+        }
+        
+        .merge-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .preview-btn {
+            padding: 1.2rem 2rem;
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .preview-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(72, 187, 120, 0.4);
+        }
+        
+        .preview-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .download-section {
+            display: none;
+            margin-top: 2rem;
+            text-align: center;
+        }
+        
+        .download-card {
+            background: linear-gradient(135deg, #f0fff4, #e6fffa);
+            border: 1px solid #9ae6b4;
+            border-radius: 16px;
+            padding: 2rem;
+            display: inline-block;
+        }
+        
+        .download-icon {
+            font-size: 3rem;
+            color: #38a169;
+            margin-bottom: 1rem;
+        }
+        
+        .download-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 1rem;
+        }
+        
+        .download-btn {
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, #48bb78, #38a169);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 1rem;
+        }
+        
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(72, 187, 120, 0.4);
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            margin: 1rem 0;
+            overflow: hidden;
+            display: none;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 3rem;
+        }
+        
+        .feature {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .feature:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .feature-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .feature-desc {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+        
+        .error-message, .success-message {
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            display: none;
+        }
+        
+        .error-message {
+            background: #fed7d7;
+            color: #c53030;
+            border-left: 4px solid #e53e3e;
+        }
+        
+        .success-message {
+            background: #c6f6d5;
+            color: #25543e;
+            border-left: 4px solid #38a169;
+        }
+        
+        .drag-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(102, 126, 234, 0.9);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            font-weight: 600;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 90vw;
+            max-height: 90vh;
+            overflow: auto;
+            position: relative;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.3);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 1rem;
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+        
+        .close-btn {
+            background: #e2e8f0;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: #4a5568;
+            transition: all 0.3s ease;
+        }
+        
+        .close-btn:hover {
+            background: #cbd5e0;
+            transform: scale(1.1);
+        }
+        
+        .preview-container {
+            text-align: center;
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .preview-iframe {
+            width: 100%;
+            height: 70vh;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+        }
+        
+        .loading-spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e2e8f0;
+            border-radius: 50%;
+            border-top-color: #667eea;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .range-input {
+            width: 100%;
+            margin: 1rem 0;
+            padding: 0.5rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .range-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .range-help {
+            font-size: 0.8rem;
+            color: #718096;
+            margin-top: 0.5rem;
+        }
+        
+        .selection-summary {
+            background: #f0f2ff;
+            border: 1px solid #c7d2fe;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-size: 0.9rem;
+            color: #3730a3;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .main-card {
+                padding: 2rem 1.5rem;
+            }
+            
+            .logo {
+                font-size: 2rem;
+            }
+            
+            .upload-area {
+                padding: 2rem 1rem;
+            }
+            
+            .features {
+                grid-template-columns: 1fr;
+            }
+            
+            .merge-controls {
+                flex-direction: column;
+            }
+            
+            .pages-grid {
+                grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            }
+            
+            .file-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            
+            .file-actions {
+                align-self: stretch;
+                justify-content: space-between;
+            }
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="drag-overlay" id="dragOverlay">
+        📄 Drop PDF files here to merge them
+    </div>
+    
+    <!-- Preview Modal -->
+    <div class="modal" id="previewModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">📖 PDF Preview</div>
+                <button class="close-btn" onclick="closePreview()">✕</button>
+            </div>
+            <div class="preview-container" id="previewContainer">
+                <div class="loading-spinner"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="header">
+            <div class="logo">PDF Merger Pro</div>
+            <div class="subtitle">Advanced PDF combining with page selection and preview</div>
+        </div>
+        
+        <div class="main-card">
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📄</div>
+                <div class="upload-text">Drop PDF files here</div>
+                <div class="upload-subtext">or click to browse files</div>
+                <input type="file" id="fileInput" class="file-input" multiple accept=".pdf">
+            </div>
+            
+            <div class="error-message" id="errorMessage"></div>
+            <div class="success-message" id="successMessage"></div>
+            
+            <div class="files-list" id="filesList">
+                <div class="files-header">
+                    <span>📋 Files to Merge (<span id="fileCount">0</span>)</span>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary btn-small" onclick="selectAllPages()">Select All Pages</button>
+                        <button class="btn btn-secondary btn-small" onclick="clearAllFiles()">Clear All</button>
+                    </div>
+                </div>
+                <div id="filesContainer"></div>
+            </div>
+            
+            <div class="merge-section" id="mergeSection">
+                <div class="progress-bar" id="progressBar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="merge-controls">
+                    <button class="merge-btn" id="mergeBtn">
+                        🔀 Merge Selected Pages
+                    </button>
+                    <button class="preview-btn" id="previewBtn">
+                        👀 Preview Result
+                    </button>
+                </div>
+            </div>
+            
+            <div class="download-section" id="downloadSection">
+                <div class="download-card">
+                    <div class="download-icon">✅</div>
+                    <div class="download-text">Your PDF has been successfully merged!</div>
+                    <button class="download-btn" id="downloadBtn">
+                        ⬇️ Download PDF
+                    </button>
+                    <button class="btn btn-secondary" onclick="startOver()">Start Over</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="features">
+            <div class="feature">
+                <div class="feature-icon">📄</div>
+                <div class="feature-title">Page Selection</div>
+                <div class="feature-desc">Choose specific pages from each PDF to include in the merge</div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">👀</div>
+                <div class="feature-title">Live Preview</div>
+                <div class="feature-desc">Preview your merged PDF before downloading</div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🔒</div>
+                <div class="feature-title">Secure & Private</div>
+                <div class="feature-desc">All processing happens in your browser - files never leave your device</div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">⚡</div>
+                <div class="feature-title">Fast Processing</div>
+                <div class="feature-desc">Lightning-fast PDF merging with optimized algorithms</div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+    <script>
+        let selectedFiles = [];
+        let isProcessing = false;
+        let mergedPdfBytes = null;
+        
+        // DOM elements
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const filesList = document.getElementById('filesList');
+        const filesContainer = document.getElementById('filesContainer');
+        const fileCount = document.getElementById('fileCount');
+        const mergeSection = document.getElementById('mergeSection');
+        const mergeBtn = document.getElementById('mergeBtn');
+        const previewBtn = document.getElementById('previewBtn');
+        const downloadSection = document.getElementById('downloadSection');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const progressBar = document.getElementById('progressBar');
+        const progressFill = document.getElementById('progressFill');
+        const errorMessage = document.getElementById('errorMessage');
+        const successMessage = document.getElementById('successMessage');
+        const dragOverlay = document.getElementById('dragOverlay');
+        const previewModal = document.getElementById('previewModal');
+        const previewContainer = document.getElementById('previewContainer');
+        
+        // File structure to track page selections
+        class PDFFile {
+            constructor(file) {
+                this.file = file;
+                this.name = file.name;
+                this.size = file.size;
+                this.pageCount = 0;
+                this.selectedPages = new Set();
+                this.pdfDoc = null;
+                this.expanded = false;
+            }
+        }
+        
+        // Initialize event listeners
+        function initEventListeners() {
+            uploadArea.addEventListener('click', () => {
+                if (!isProcessing) fileInput.click();
+            });
+            
+            fileInput.addEventListener('change', handleFileSelection);
+            
+            // Drag and drop events
+            uploadArea.addEventListener('dragover', handleDragOver);
+            uploadArea.addEventListener('dragleave', handleDragLeave);
+            uploadArea.addEventListener('drop', handleDrop);
+            
+            // Global drag events
+            document.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dragOverlay.style.display = 'flex';
+            });
+            
+            document.addEventListener('dragleave', (e) => {
+                if (!e.relatedTarget || !document.contains(e.relatedTarget)) {
+                    dragOverlay.style.display = 'none';
+                }
+            });
+            
+            document.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dragOverlay.style.display = 'none';
+                
+                if (e.dataTransfer.files.length > 0) {
+                    handleFiles(Array.from(e.dataTransfer.files));
+                }
+            });
+            
+            // Action buttons
+            mergeBtn.addEventListener('click', mergePDFs);
+            previewBtn.addEventListener('click', previewMergedPDF);
+            downloadBtn.addEventListener('click', downloadMergedPDF);
+            
+            // Modal close on outside click
+            previewModal.addEventListener('click', (e) => {
+                if (e.target === previewModal) closePreview();
+            });
+        }
+        
+        function handleDragOver(e) {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        }
+        
+        function handleDragLeave(e) {
+            uploadArea.classList.remove('dragover');
+        }
+        
+        function handleDrop(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            handleFiles(Array.from(e.dataTransfer.files));
+        }
+        
+        function handleFileSelection(e) {
+            handleFiles(Array.from(e.target.files));
+        }
+        
+        async function handleFiles(files) {
+            hideMessages();
+            
+            const pdfFiles = files.filter(file => file.type === 'application/pdf');
+            
+            if (pdfFiles.length === 0) {
+                showError('Please select only PDF files.');
+                return;
+            }
+            
+            if (pdfFiles.length !== files.length) {
+                showError('Some files were ignored because they are not PDFs.');
+            }
+            
+            // Show loading
+            showProgress('Loading PDFs...', 0);
+            
+            try {
+                for (let i = 0; i < pdfFiles.length; i++) {
+                    const file = pdfFiles[i];
+                    
+                    // Check if file already exists
+                    if (!selectedFiles.find(f => f.name === file.name && f.size === file.size)) {
+                        const pdfFile = new PDFFile(file);
+                        await loadPDFInfo(pdfFile);
+                        selectedFiles.push(pdfFile);
+                    }
+                    
+                    // Update progress
+                    const progress = ((i + 1) / pdfFiles.length) * 100;
+                    updateProgress(progress);
+                }
+                
+                hideProgress();
+                updateFilesList();
+                showSuccess(`Loaded ${pdfFiles.length} PDF file(s) successfully!`);
+                
+            } catch (error) {
+                hideProgress();
+                showError('Error loading PDF files: ' + error.message);
+            }
+            
+            fileInput.value = '';
+        }
+        
+        async function loadPDFInfo(pdfFile) {
+            try {
+                const arrayBuffer = await pdfFile.file.arrayBuffer();
+                const pdfDoc = await PDFLib.PDFDocument.load(arrayBuffer);
+                
+                pdfFile.pdfDoc = pdfDoc;
+                pdfFile.pageCount = pdfDoc.getPageCount();
+                
+                // Select all pages by default
+                for (let i = 1; i <= pdfFile.pageCount; i++) {
+                    pdfFile.selectedPages.add(i);
+                }
+                
+            } catch (error) {
+                throw new Error(`Invalid PDF file: ${pdfFile.name}`);
+            }
+        }
+        
+        function updateFilesList() {
+            if (selectedFiles.length === 0) {
+                filesList.style.display = 'none';
+                mergeSection.style.display = 'none';
+                downloadSection.style.display = 'none';
+                return;
+            }
+            
+            filesList.style.display = 'block';
+            mergeSection.style.display = 'block';
+            fileCount.textContent = selectedFiles.length;
+            
+            filesContainer.innerHTML = '';
+            
+            selectedFiles.forEach((pdfFile, index) => {
+                const fileItem = createFileItem(pdfFile, index);
+                filesContainer.appendChild(fileItem);
+            });
+        }
+        
+        function createFileItem(pdfFile, index) {
+            const item = document.createElement('div');
+            item.className = 'file-item';
+            item.style.animation = `slideIn 0.5s ease-out ${index * 0.1}s both`;
+            
+            const formatSize = (bytes) => {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            };
+            
+            const selectedCount = pdfFile.selectedPages.size;
+            const totalCount = pdfFile.pageCount;
+            
+            item.innerHTML = `
+                <div class="file-header" onclick="toggleFileExpansion(${index})">
+                    <div class="file-info">
+                        <div class="file-icon">PDF</div>
+                        <div class="file-details">
+                            <div class="file-name">${pdfFile.name}</div>
+                            <div class="file-meta">
+                                <span>${formatSize(pdfFile.size)}</span>
+                                <span>•</span>
+                                <span>${totalCount} pages</span>
+                                <span>•</span>
+                                <span>${selectedCount} selected</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="file-actions">
+                        <button class="btn btn-move btn-small" onclick="event.stopPropagation(); moveFile(${index}, -1)" ${index === 0 ? 'disabled' : ''}>↑</button>
+                        <button class="btn btn-move btn-small" onclick="event.stopPropagation(); moveFile(${index}, 1)" ${index === selectedFiles.length - 1 ? 'disabled' : ''}>↓</button>
+                        <button class="btn btn-remove btn-small" onclick="event.stopPropagation(); removeFile(${index})">Remove</button>
+                        <button class="expand-btn" id="expandBtn${index}">
+                            ${pdfFile.expanded ? '▼' : '▶'}
+                        </button>
+                    </div>
+                </div>
+                <div class="file-content ${pdfFile.expanded ? 'expanded' : ''}" id="fileContent${index}">
+                    ${createPageSelectionContent(pdfFile, index)}
+                </div>
+            `;
+            
+            return item;
+        }
+        
+        function createPageSelectionContent(pdfFile, fileIndex) {
+            const selectedArray = Array.from(pdfFile.selectedPages).sort((a, b) => a - b);
+            const rangeString = selectedArray.length === pdfFile.pageCount ? 'All pages' : 
+                               selectedArray.length === 0 ? 'No pages selected' : 
+                               compressPageRanges(selectedArray);
+            
+            let pagesGridHTML = '';
+            for (let i = 1; i <= pdfFile.pageCount; i++) {
+                const isSelected = pdfFile.selectedPages.has(i);
+                pagesGridHTML += `
+                    <div class="page-item ${isSelected ? 'selected' : ''}" onclick="togglePage(${fileIndex}, ${i})">
+                        <div class="page-preview">📄</div>
+                        <div class="page-number">${i}</div>
+                    </div>
+                `;
+            }
+            
+            return `
+                <div class="pages-section">
+                    <div class="pages-header">
+                        <div class="pages-title">
+                            📄 Pages <span class="page-count">${pdfFile.pageCount}</span>
+                        </div>
+                        <div class="page-selection-controls">
+                            <button class="btn btn-primary btn-small" onclick="selectAllPagesForFile(${fileIndex})">All</button>
+                            <button class="btn btn-secondary btn-small" onclick="selectNonePagesForFile(${fileIndex})">None</button>
+                            <button class="btn btn-secondary btn-small" onclick="selectOddPages(${fileIndex})">Odd</button>
+                            <button class="btn btn-secondary btn-small" onclick="selectEvenPages(${fileIndex})">Even</button>
+                        </div>
+                    </div>
+                    
+                    <div class="selection-summary">
+                        <strong>Selected:</strong> ${rangeString}
+                    </div>
+                    
+                    <input type="text" class="range-input" placeholder="Enter page ranges (e.g., 1-3, 5, 7-9)" 
+                           onchange="handleRangeInput(${fileIndex}, this.value)"
+                           value="${selectedArray.length === pdfFile.pageCount ? '1-' + pdfFile.pageCount : arrayToRangeString(selectedArray)}">
+                    <div class="range-help">
+                        Enter specific pages or ranges separated by commas (e.g., "1-3, 5, 7-9")
+                    </div>
+                    
+                    <div class="pages-grid">
+                        ${pagesGridHTML}
+                    </div>
+                </div>
+            `;
+        }
+        
+        function toggleFileExpansion(index) {
+            selectedFiles[index].expanded = !selectedFiles[index].expanded;
+            updateFilesList();
+        }
+        
+        function togglePage(fileIndex, pageNumber) {
+            const pdfFile = selectedFiles[fileIndex];
+            
+            if (pdfFile.selectedPages.has(pageNumber)) {
+                pdfFile.selectedPages.delete(pageNumber);
+            } else {
+                pdfFile.selectedPages.add(pageNumber);
+            }
+            
+            updateFilesList();
+        }
+        
+        function selectAllPagesForFile(fileIndex) {
+            const pdfFile = selectedFiles[fileIndex];
+            pdfFile.selectedPages.clear();
+            for (let i = 1; i <= pdfFile.pageCount; i++) {
+                pdfFile.selectedPages.add(i);
+            }
+            updateFilesList();
+        }
+        
+        function selectNonePagesForFile(fileIndex) {
+            selectedFiles[fileIndex].selectedPages.clear();
+            updateFilesList();
+        }
+        
+        function selectOddPages(fileIndex) {
+            const pdfFile = selectedFiles[fileIndex];
+            pdfFile.selectedPages.clear();
+            for (let i = 1; i <= pdfFile.pageCount; i += 2) {
+                pdfFile.selectedPages.add(i);
+            }
+            updateFilesList();
+        }
+        
+        function selectEvenPages(fileIndex) {
+            const pdfFile = selectedFiles[fileIndex];
+            pdfFile.selectedPages.clear();
+            for (let i = 2; i <= pdfFile.pageCount; i += 2) {
+                pdfFile.selectedPages.add(i);
+            }
+            updateFilesList();
+        }
+        
+        function selectAllPages() {
+            selectedFiles.forEach(pdfFile => {
+                pdfFile.selectedPages.clear();
+                for (let i = 1; i <= pdfFile.pageCount; i++) {
+                    pdfFile.selectedPages.add(i);
+                }
+            });
+            updateFilesList();
+        }
+        
+        function clearAllFiles() {
+            selectedFiles = [];
+            mergedPdfBytes = null;
+            updateFilesList();
+            hideMessages();
+        }
+        
+        function handleRangeInput(fileIndex, rangeString) {
+            try {
+                const pdfFile = selectedFiles[fileIndex];
+                const pages = parsePageRanges(rangeString, pdfFile.pageCount);
+                
+                pdfFile.selectedPages.clear();
+                pages.forEach(page => pdfFile.selectedPages.add(page));
+                
+                updateFilesList();
+            } catch (error) {
+                showError('Invalid page range format. Use format like "1-3, 5, 7-9"');
+            }
+        }
+        
+        function parsePageRanges(rangeString, maxPage) {
+            const pages = new Set();
+            
+            if (!rangeString.trim()) return pages;
+            
+            const ranges = rangeString.split(',').map(s => s.trim());
+            
+            ranges.forEach(range => {
+                if (range.includes('-')) {
+                    const [start, end] = range.split('-').map(s => parseInt(s.trim()));
+                    if (isNaN(start) || isNaN(end) || start < 1 || end > maxPage || start > end) {
+                        throw new Error('Invalid range');
+                    }
+                    for (let i = start; i <= end; i++) {
+                        pages.add(i);
+                    }
+                } else {
+                    const page = parseInt(range);
+                    if (isNaN(page) || page < 1 || page > maxPage) {
+                        throw new Error('Invalid page number');
+                    }
+                    pages.add(page);
+                }
+            });
+            
+            return Array.from(pages);
+        }
+        
+        function arrayToRangeString(arr) {
+            if (arr.length === 0) return '';
+            
+            const sorted = [...arr].sort((a, b) => a - b);
+            const ranges = [];
+            let start = sorted[0];
+            let end = sorted[0];
+            
+            for (let i = 1; i < sorted.length; i++) {
+                if (sorted[i] === end + 1) {
+                    end = sorted[i];
+                } else {
+                    ranges.push(start === end ? start.toString() : `${start}-${end}`);
+                    start = end = sorted[i];
+                }
+            }
+            ranges.push(start === end ? start.toString() : `${start}-${end}`);
+            
+            return ranges.join(', ');
+        }
+        
+        function compressPageRanges(arr) {
+            if (arr.length === 0) return 'No pages';
+            if (arr.length > 10) return `${arr.length} pages selected`;
+            return arrayToRangeString(arr);
+        }
+        
+        function removeFile(index) {
+            selectedFiles.splice(index, 1);
+            updateFilesList();
+            
+            if (selectedFiles.length === 0) {
+                hideMessages();
+                mergedPdfBytes = null;
+            }
+        }
+        
+        function moveFile(index, direction) {
+            const newIndex = index + direction;
+            if (newIndex >= 0 && newIndex < selectedFiles.length) {
+                [selectedFiles[index], selectedFiles[newIndex]] = [selectedFiles[newIndex], selectedFiles[index]];
+                updateFilesList();
+            }
+        }
+        
+        async function mergePDFs() {
+            const totalSelectedPages = selectedFiles.reduce((total, file) => total + file.selectedPages.size, 0);
+            
+            if (totalSelectedPages === 0) {
+                showError('Please select at least one page to merge.');
+                return;
+            }
+            
+            if (isProcessing) return;
+            
+            isProcessing = true;
+            mergeBtn.disabled = true;
+            previewBtn.disabled = true;
+            mergeBtn.textContent = '🔄 Merging...';
+            showProgress('Merging PDFs...', 0);
+            hideMessages();
+            
+            try {
+                const mergedPdf = await PDFLib.PDFDocument.create();
+                let processedPages = 0;
+                
+                for (const pdfFile of selectedFiles) {
+                    if (pdfFile.selectedPages.size === 0) continue;
+                    
+                    const selectedPageNumbers = Array.from(pdfFile.selectedPages).sort((a, b) => a - b);
+                    
+                    // Convert to 0-based indices for pdf-lib
+                    const pageIndices = selectedPageNumbers.map(pageNum => pageNum - 1);
+                    
+                    // Copy selected pages
+                    const pages = await mergedPdf.copyPages(pdfFile.pdfDoc, pageIndices);
+                    pages.forEach(page => mergedPdf.addPage(page));
+                    
+                    processedPages += selectedPageNumbers.length;
+                    const progress = (processedPages / totalSelectedPages) * 100;
+                    updateProgress(progress);
+                }
+                
+                // Generate merged PDF
+                mergedPdfBytes = await mergedPdf.save();
+                
+                hideProgress();
+                downloadSection.style.display = 'block';
+                downloadSection.scrollIntoView({ behavior: 'smooth' });
+                
+                showSuccess(`Successfully merged ${totalSelectedPages} pages from ${selectedFiles.length} PDF files!`);
+                
+            } catch (error) {
+                console.error('Merge error:', error);
+                showError('Error merging PDFs: ' + error.message);
+                hideProgress();
+            } finally {
+                isProcessing = false;
+                mergeBtn.disabled = false;
+                previewBtn.disabled = false;
+                mergeBtn.textContent = '🔀 Merge Selected Pages';
+            }
+        }
+        
+        async function previewMergedPDF() {
+            if (!mergedPdfBytes) {
+                showError('Please merge the PDFs first before previewing.');
+                return;
+            }
+            
+            previewModal.style.display = 'flex';
+            previewContainer.innerHTML = '<div class="loading-spinner"></div>';
+            
+            try {
+                // Create blob URL for preview
+                const blob = new Blob([mergedPdfBytes], { type: 'application/pdf' });
+                const url = URL.createObjectURL(blob);
+                
+                previewContainer.innerHTML = `
+                    <iframe class="preview-iframe" src="${url}" type="application/pdf">
+                        <p>Your browser doesn't support PDF preview. 
+                        <a href="${url}" target="_blank">Click here to open in a new tab</a></p>
+                    </iframe>
+                `;
+                
+                // Clean up URL after some time
+                setTimeout(() => URL.revokeObjectURL(url), 60000);
+                
+            } catch (error) {
+                previewContainer.innerHTML = `
+                    <div style="text-align: center; color: #e53e3e;">
+                        <div style="font-size: 2rem; margin-bottom: 1rem;">❌</div>
+                        <div>Error loading preview: ${error.message}</div>
+                    </div>
+                `;
+            }
+        }
+        
+        function closePreview() {
+            previewModal.style.display = 'none';
+            previewContainer.innerHTML = '';
+        }
+        
+        function downloadMergedPDF() {
+            if (!mergedPdfBytes) {
+                showError('No merged PDF available for download.');
+                return;
+            }
+            
+            try {
+                const blob = new Blob([mergedPdfBytes], { type: 'application/pdf' });
+                const url = URL.createObjectURL(blob);
+                
+                const downloadLink = document.createElement('a');
+                downloadLink.href = url;
+                downloadLink.download = 'merged-document.pdf';
+                downloadLink.style.display = 'none';
+                document.body.appendChild(downloadLink);
+                downloadLink.click();
+                document.body.removeChild(downloadLink);
+                
+                URL.revokeObjectURL(url);
+                
+                showSuccess('Download started successfully!');
+                
+            } catch (error) {
+                showError('Error downloading PDF: ' + error.message);
+            }
+        }
+        
+        function startOver() {
+            selectedFiles = [];
+            mergedPdfBytes = null;
+            updateFilesList();
+            downloadSection.style.display = 'none';
+            hideMessages();
+            
+            // Scroll back to upload area
+            uploadArea.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function showProgress(message, progress) {
+            progressBar.style.display = 'block';
+            updateProgress(progress);
+        }
+        
+        function updateProgress(progress) {
+            progressFill.style.width = Math.min(100, Math.max(0, progress)) + '%';
+        }
+        
+        function hideProgress() {
+            progressBar.style.display = 'none';
+            progressFill.style.width = '0%';
+        }
+        
+        function showError(message) {
+            hideMessages();
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            errorMessage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        
+        function showSuccess(message) {
+            hideMessages();
+            successMessage.textContent = message;
+            successMessage.style.display = 'block';
+            successMessage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        
+        function hideMessages() {
+            errorMessage.style.display = 'none';
+            successMessage.style.display = 'none';
+        }
+        
+        // Initialize app
+        function init() {
+            initEventListeners();
+            
+            // Add startup animation
+            setTimeout(() => {
+                document.querySelector('.upload-area').style.animation = 'slideIn 0.8s ease-out';
+            }, 500);
+        }
+        
+        // Global functions for button clicks
+        window.toggleFileExpansion = toggleFileExpansion;
+        window.togglePage = togglePage;
+        window.selectAllPagesForFile = selectAllPagesForFile;
+        window.selectNonePagesForFile = selectNonePagesForFile;
+        window.selectOddPages = selectOddPages;
+        window.selectEvenPages = selectEvenPages;
+        window.selectAllPages = selectAllPages;
+        window.clearAllFiles = clearAllFiles;
+        window.removeFile = removeFile;
+        window.moveFile = moveFile;
+        window.handleRangeInput = handleRangeInput;
+        window.closePreview = closePreview;
+        window.startOver = startOver;
+        
+        // Start the app
+        window.addEventListener('load', init);
+        
+        // Prevent default drag behaviors
+        document.addEventListener('dragover', (e) => e.preventDefault());
+        document.addEventListener('drop', (e) => e.preventDefault());
+    </script>
+</body>
+</html>
